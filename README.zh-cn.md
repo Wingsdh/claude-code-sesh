@@ -113,6 +113,7 @@ cc-sesh list            # 列出所有 session 来源（tmux + config + zoxide +
 cc-sesh connect <name>  # connect 到 session（不存在则创建）
 cc-sesh last            # 跳到上一个 session
 cc-sesh window          # 列出 / 切换 / 新建当前 session 内的 window
+cc-sesh status --json   # 每个 session 和 window 里 Claude Code / Codex 的实时状态，给别的程序用
 ```
 
 `list / connect / window / pane / clone / root / last` 等子命令的语义与 flag 与上游 sesh 一致——详见 [上游 README](https://github.com/joshmedeski/sesh#how-to-use)。
