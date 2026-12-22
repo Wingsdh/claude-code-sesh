@@ -26,6 +26,7 @@ func NewRootCommand(version string) *cobra.Command {
 		NewPreviewCommand(base),
 		NewPickerCommand(base),
 		NewWindowCommand(base),
+		NewStatusCommand(base),
 	)
 
 	return rootCmd

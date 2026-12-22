@@ -113,6 +113,7 @@ cc-sesh list            # list every session source (tmux + config + zoxide + tm
 cc-sesh connect <name>  # connect to a session (creates it if absent)
 cc-sesh last            # jump to the previous session
 cc-sesh window          # list / switch / create windows in a session
+cc-sesh status --json   # live Claude Code / Codex state per session and window, for other tools
 ```
 
 `list / connect / window / pane / clone / root / last` semantics and flags match upstream sesh — see the [upstream usage docs](https://github.com/joshmedeski/sesh#how-to-use) for full details.

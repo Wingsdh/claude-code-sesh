@@ -41,6 +41,20 @@ func (s Status) Idle() int {
 	return idle
 }
 
+// Status 把单个实例换算成只含它自己的统计，便于按 window 累加。
+func (it Instance) Status() Status {
+	s := Status{Total: 1}
+	switch it.Logical {
+	case LogicalNeedsInput:
+		s.Needing = 1
+	case LogicalBusy:
+		s.Busy = 1
+	case LogicalSubagent:
+		s.Subagent = 1
+	}
+	return s
+}
+
 func (s Status) IsEmpty() bool { return s.Total == 0 }
 
 // Severity 返回该 session 的最高严重度，用于决定主徽章字符。

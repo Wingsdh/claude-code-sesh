@@ -201,7 +201,7 @@ func aggregateBySession(instances []live.Instance, t tmux.Tmux, codexReader code
 	}
 
 	combined := live.AggregateBySession(instances, paneInfos)
-	info := agentSnapshot{sessions: map[string]picker.AgentBadge{}, windows: map[string]picker.AgentBadge{}}
+	info := agentSnapshot{sessions: map[string]picker.AgentBadge{}, windows: map[string]picker.AgentBadge{}, states: map[string]live.Status{}}
 	parents := map[int]int{}
 	if len(instances) > 0 {
 		parents = processParents()
@@ -211,14 +211,14 @@ func aggregateBySession(instances []live.Instance, t tmux.Tmux, codexReader code
 			continue
 		}
 		badge := picker.AgentBadge{}
+		key := windowAgentKey(p.SessionName, p.WindowIndex)
 		for _, it := range instances {
 			if isDescendant(it.PID, p.PanePID, parents) {
 				badge.CC = true
-				break
+				mergeLiveStatus(info.states, map[string]live.Status{key: it.Status()})
 			}
 		}
 		info.sessions[p.SessionName] = info.sessions[p.SessionName].Merge(badge)
-		key := windowAgentKey(p.SessionName, p.WindowIndex)
 		info.windows[key] = info.windows[key].Merge(badge)
 	}
 	if codexReader != nil {
@@ -240,6 +240,7 @@ func aggregateBySession(instances []live.Instance, t tmux.Tmux, codexReader code
 			seen[key] = true
 			status := codexByWindow[key]
 			mergeLiveStatus(combined, map[string]live.Status{p.SessionName: status})
+			mergeLiveStatus(info.states, map[string]live.Status{key: status})
 			badge := picker.AgentBadge{CX: status.Total > 0}
 			info.sessions[p.SessionName] = info.sessions[p.SessionName].Merge(badge)
 			info.windows[key] = info.windows[key].Merge(badge)
@@ -438,7 +439,12 @@ func (k *tmuxKiller) Kill(name string) error {
 
 func windowAgentKey(session string, index int) string { return fmt.Sprintf("%s:%d", session, index) }
 
-type agentSnapshot struct{ sessions, windows map[string]picker.AgentBadge }
+type agentSnapshot struct {
+	sessions, windows map[string]picker.AgentBadge
+	// states 是每个 window 自己的状态，按进程归属算，键同 windows。
+	// 与按 cwd 聚合的 session 状态不同：同一目录开几个 window 也分得清。
+	states map[string]live.Status
+}
 
 func processParents() map[int]int {
 	result := map[int]int{}
